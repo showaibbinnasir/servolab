@@ -154,3 +154,23 @@
 
 /* Wiring diagrams stay on light blueprint paper: black (GND) wires must remain visible */
 .diagram-canvas { background: #f1f2f6; color-scheme: light; }
+
+/* ---------- Hero video player seek / volume bars ---------- */
+.player-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 / var(--fill, 0%) 100% no-repeat, var(--color-edge);
+}
+.player-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--color-accent); border: 2px solid #0a0e1c; box-shadow: 0 0 0 3px rgba(255, 91, 31, 0.25);
+}
+.player-range::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 2px solid #0a0e1c;
+}
+.player-range:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }

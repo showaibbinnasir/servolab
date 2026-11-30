@@ -19,6 +19,7 @@ const NAV = [
   { href: '/admin/components', label: 'Components', icon: 'chip' },
   { href: '/admin/requests', label: 'Requests', icon: 'inbox' },
   { href: '/admin/help', label: 'Stuck reports', icon: 'wrench' },
+  { href: '/admin/settings', label: 'Homepage', icon: 'video' },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

@@ -151,3 +151,8 @@ export interface Admin {
   email: string;
   role: string;
 }
+
+export interface SiteSettings {
+  heroVideo: { url: string; publicId?: string; posterUrl?: string; posterPublicId?: string } | null;
+  heroLabel: string;
+}

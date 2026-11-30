@@ -29,6 +29,12 @@ const PATHS: Record<string, string> = {
   wrench: 'M14 6a4 4 0 0 0 5 5l-9 9-4-4 9-9a4 4 0 0 1-1-1z',
   send: 'M4 12l16-8-6 16-3-7z',
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  play: 'M7 4.5v15l13-7.5z',
+  pause: 'M8 5v14M16 5v14',
+  volume: 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11',
+  mute: 'M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5',
+  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
   wire: 'M4 6h4a4 4 0 0 1 4 4v4a4 4 0 0 0 4 4h4M2 6h2M20 18h2',
 };
 

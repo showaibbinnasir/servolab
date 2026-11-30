@@ -65,3 +65,16 @@ export function partsCost(rows: { component?: { price?: number } | null; quantit
   }
   return { total, unpriced };
 }
+
+/** Cloudinary video delivered at a sensible size and automatic quality (saves bandwidth on the free plan). */
+export function cldVideo(url: string | undefined, width = 1280) {
+  if (!url) return '';
+  if (!url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) return url;
+  return url.replace('/video/upload/', `/video/upload/q_auto,w_${width},c_limit/`);
+}
+
+/** A still frame from a Cloudinary video, as a JPG poster image. */
+export function cldPoster(url: string | undefined, width = 1280) {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/video/upload/')) return '';
+  return url.replace('/video/upload/', `/video/upload/so_0,w_${width},c_limit,q_auto/`).replace(/\.[a-z0-9]+(\?.*)?$/i, '.jpg');
+}

@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { serverGet } from '@/lib/server-api';
-import type { GuideCard as GuideCardT, Project } from '@/lib/types';
+import type { GuideCard as GuideCardT, Project, SiteSettings } from '@/lib/types';
 import { GuideCard, ProjectCard, EmptyState } from '@/components/site/Cards';
 import { RobotArm } from '@/components/site/RobotArm';
+import { HeroVideo } from '@/components/site/HeroVideo';
 import { Icon } from '@/components/Icon';
 
 const STEPS = [
@@ -13,10 +14,12 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const [projectsRes, guidesRes] = await Promise.all([
+  const [projectsRes, guidesRes, settingsRes] = await Promise.all([
     serverGet<{ projects: Project[] }>('/projects'),
     serverGet<{ guides: GuideCardT[] }>('/guides?limit=6'),
+    serverGet<{ settings: SiteSettings }>('/settings'),
   ]);
+  const hero = settingsRes?.settings;
   const projects = projectsRes?.projects || [];
   const guides = guidesRes?.guides || [];
 
@@ -49,7 +52,11 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-          <RobotArm />
+          {hero?.heroVideo?.url ? (
+            <HeroVideo src={hero.heroVideo.url} poster={hero.heroVideo.posterUrl} label={hero.heroLabel} />
+          ) : (
+            <RobotArm />
+          )}
         </div>
       </section>
 
