@@ -129,15 +129,23 @@ All HTML from the editor is sanitized on the server before it's stored, using a 
 
 ---
 
-## 5. Deploying
+## 5. Deploying (Vercel — both parts)
 
-- **API:** Render, Railway, Fly.io or a VPS. Set every variable from `server/.env.example`, with `NODE_ENV=production` and `CLIENT_ORIGIN=https://your-site`.
-- **Site:** Vercel (or any Node host). Set `API_URL=https://your-api` and `NEXT_PUBLIC_SITE_URL=https://your-site`.
-  The browser talks only to the site; `/api/*` is proxied to Express. Because of that, login cookies stay first-party and you don't need CORS settings.
-- In production the cookie is sent only over HTTPS, so serve both over HTTPS.
-- Free-plan Cloudinary limits are 10 MB per image and 100 MB per video. The upload button checks these before uploading. Images are resized automatically (`f_auto,q_auto,w_…`) so pages stay fast.
+Two Vercel projects from the same GitHub repo:
 
----
+| Project | Root Directory | Environment variables |
+|---|---|---|
+| `servolab-api` | `server` | `MONGODB_URI`, `JWT_SECRET`, `PROXY_SECRET`, `CLIENT_ORIGIN`, `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` |
+| `servolab-web` | `client` | `API_URL` (the API's URL), `NEXT_PUBLIC_SITE_URL` (the site's URL), `PROXY_SECRET` (same value as the API) |
+
+- **How the API runs on Vercel:** Vercel detects Express in `server/src/app.js` and runs its default export as one serverless function. It connects to MongoDB on the first request and reuses the connection. Don't set `NODE_ENV`; Vercel sets it to `production`.
+- **MongoDB Atlas:** Vercel's servers don't have fixed IP addresses, so in Atlas go to **Network Access** and allow `0.0.0.0/0`.
+- **How the site talks to the API:** the browser only talks to the site, and `/api/*` is forwarded to the API. Login cookies therefore stay first-party, and you don't need CORS settings.
+- **Rate limits:** the site adds the visitor's IP plus `PROXY_SECRET` to each forwarded request, so rate limits apply per visitor.
+- **After the first deploy of each project:** set `CLIENT_ORIGIN` / `NEXT_PUBLIC_SITE_URL` / `API_URL` to the real URLs, then redeploy.
+- **Custom domain later:** add it under the web project → Settings → Domains, then update `NEXT_PUBLIC_SITE_URL` and `CLIENT_ORIGIN`.
+- **Upload limits:** Cloudinary's free plan allows 10 MB per image and 100 MB per video. The upload button checks these limits before uploading.
+- **Reset the admin password:** `npm --prefix server run reset-admin` sets it to the `ADMIN_PASSWORD` in your local `server/.env`. Make sure `MONGODB_URI` there points at the production database.
 
 ## 6. Good next steps
 - Email learners when their requested guide goes live. Requester emails are already stored. Add Resend/Nodemailer in `routes/adminGuides.js` → `linkRequest`.

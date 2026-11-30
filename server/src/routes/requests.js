@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { limiter } from '../utils/rateLimit.js';
 import { ContentRequest } from '../models/ContentRequest.js';
 import { Project } from '../models/Project.js';
 import { Component } from '../models/Component.js';
@@ -10,7 +10,7 @@ import { requestSignature } from '../utils/match.js';
 
 const router = Router();
 
-const submitLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
+const submitLimiter = limiter(60 * 60 * 1000, 10);
 const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**

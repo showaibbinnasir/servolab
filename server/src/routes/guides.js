@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { limiter } from '../utils/rateLimit.js';
 import { Guide } from '../models/Guide.js';
 import { Project } from '../models/Project.js';
 import { Component } from '../models/Component.js';
@@ -128,7 +128,7 @@ router.get('/:slug', optionalAdmin, async (req, res) => {
   res.json({ guide, variants, related });
 });
 
-const counterLimiter = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
+const counterLimiter = limiter(60 * 1000, 30);
 
 router.post('/:slug/view', counterLimiter, async (req, res) => {
   await Guide.updateOne({ slug: req.params.slug, status: 'published' }, { $inc: { views: 1 } });

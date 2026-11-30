@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "reset-admin": "node src/resetAdmin.js"
   },
   "license": "ISC",
   "dependencies": {
@@ -27,5 +28,8 @@
   "devDependencies": {
     "nodemon": "^3.1.14"
   },
-  "type": "module"
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
 }
