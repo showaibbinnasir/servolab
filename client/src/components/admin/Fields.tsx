@@ -33,7 +33,7 @@ export function ImageField({ value, onChange, label = 'Cover image' }: { value?:
         <div className="group relative overflow-hidden rounded-lg border-[1.5px] border-line">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={cld(value.url, 600)} alt="" className="aspect-video w-full object-cover" />
-          <div className="absolute inset-x-0 bottom-0 flex gap-2 bg-ink/80 p-2">
+          <div className="absolute inset-x-0 bottom-0 flex gap-2 bg-night/85 p-2">
             <button type="button" className="btn btn-sm bg-white text-ink" onClick={choose}>Replace</button>
             <button type="button" className="btn btn-sm bg-white text-danger" onClick={() => onChange(undefined)}>Remove</button>
           </div>
@@ -185,8 +185,8 @@ export function StatusPill({ status }: { status: string }) {
     published: 'bg-ok-soft text-ok',
     draft: 'bg-grid text-muted',
     open: 'bg-accent-soft text-accent-dark',
-    planned: 'bg-blue-100 text-blue-800',
-    'in-progress': 'bg-amber-100 text-amber-900',
+    planned: 'bg-sky-900/60 text-sky-200',
+    'in-progress': 'bg-amber-900/50 text-amber-200',
     done: 'bg-ok-soft text-ok',
     declined: 'bg-grid text-muted',
   };

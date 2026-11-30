@@ -126,7 +126,7 @@ export function RichEditor({ value, onChange, placeholder = 'Start writing…', 
           <div className="h-1.5 flex-1 rounded bg-grid"><div className="h-1.5 rounded bg-accent" style={{ width: `${upload.pct}%` }} /></div>
         </div>
       )}
-      {error && <p role="alert" className="border-b border-grid bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="border-b border-grid bg-red-950/40 px-3 py-2 text-sm text-danger">{error}</p>}
       <EditorContent editor={editor} />
     </div>
   );

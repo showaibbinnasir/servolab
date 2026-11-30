@@ -10,7 +10,7 @@ export default function DiagramViewer({ diagram }: { diagram: Diagram }) {
   const { nodes, edges } = useMemo(() => toFlow(diagram, true), [diagram]);
   return (
     <ReactFlowProvider>
-      <div className="h-[420px] overflow-hidden rounded-xl border-[1.5px] border-ink bg-paper sm:h-[520px]">
+      <div className="diagram-canvas h-[420px] overflow-hidden rounded-xl border-[1.5px] border-frame sm:h-[520px]">
         <ReactFlow
           nodes={nodes}
           edges={edges}

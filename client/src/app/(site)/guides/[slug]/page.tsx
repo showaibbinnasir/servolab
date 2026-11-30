@@ -78,7 +78,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
         <div className="bg-accent py-2 text-center font-mono text-xs font-bold">DRAFT PREVIEW — not visible to the public</div>
       )}
 
-      <header className="border-b-[6px] border-accent bg-ink text-[#e9e7e0]">
+      <header className="border-b-[6px] border-accent bg-night/75 text-[#e9e7e0] backdrop-blur-[2px]">
         <div className="container-x grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center">
           <div className="flex flex-col gap-5">
             <nav aria-label="Breadcrumb" className="font-mono text-xs text-soft">

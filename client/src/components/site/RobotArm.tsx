@@ -1,6 +1,6 @@
 export function RobotArm() {
   return (
-    <div className="relative rounded-2xl bg-ink p-4 shadow-[12px_12px_0_var(--color-accent)] sm:p-5">
+    <div className="relative rounded-2xl border border-edge bg-night p-4 shadow-[12px_12px_0_var(--color-accent)] sm:p-5">
       <div className="flex justify-between px-1 pb-3 font-mono text-xs text-soft">
         <span>SIM://soccer-bot/step-05</span>
         <span className="text-[#7ce0a3]">● LIVE</span>

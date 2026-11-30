@@ -3,7 +3,7 @@ import { Logo } from '@/components/Icon';
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 bg-ink text-soft">
+    <footer className="mt-24 border-t border-edge bg-night/80 text-soft backdrop-blur-sm">
       <div className="container-x grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-3 lg:col-span-2">
           <Logo dark />

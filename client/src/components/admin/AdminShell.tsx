@@ -55,7 +55,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <AdminCtx.Provider value={{ admin, toast }}>
       <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-        <aside className={cx('bg-ink text-[#e9e7e0] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col', menuOpen ? 'flex flex-col' : 'hidden')}>
+        <aside className={cx('border-r border-edge bg-night/90 text-[#e9e7e0] backdrop-blur-sm lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col', menuOpen ? 'flex flex-col' : 'hidden')}>
           <div className="flex items-center justify-between px-5 py-5">
             <Link href="/admin"><Logo dark /></Link>
           </div>
@@ -89,7 +89,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="min-w-0">
-          <div className="flex items-center justify-between border-b border-ink/10 bg-ink px-4 py-3 lg:hidden">
+          <div className="flex items-center justify-between border-b border-edge bg-night px-4 py-3 lg:hidden">
             <Logo dark />
             <button className="rounded p-2 text-white hover:bg-edge" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
               <Icon name={menuOpen ? 'x' : 'menu'} size={22} />

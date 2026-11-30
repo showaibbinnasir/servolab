@@ -70,7 +70,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="bg-ink text-[#e9e7e0]" aria-labelledby="how-h">
+      <section className="border-y border-edge bg-night/70 text-[#e9e7e0] backdrop-blur-[2px]" aria-labelledby="how-h">
         <div className="container-x py-16">
           <span className="font-mono text-xs tracking-wider text-[#ff8a5c] uppercase">{'// 02 — how it works'}</span>
           <h2 id="how-h" className="mt-2 mb-10 text-4xl font-bold tracking-tight text-white">From a box of parts to a moving machine.</h2>

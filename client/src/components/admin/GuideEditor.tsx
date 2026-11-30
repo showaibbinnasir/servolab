@@ -443,7 +443,7 @@ export function GuideEditor({ guideId, requestId }: { guideId?: string; requestI
           <Panel title="Search engine preview">
             <div className="mb-4 rounded-lg border border-grid bg-white p-4">
               <p className="truncate text-xs text-ok">servolab › guides › {form.slug || 'your-guide'}</p>
-              <p className="truncate text-lg text-blue-800">{metaTitle || 'Guide title'}</p>
+              <p className="truncate text-lg text-sky-300">{metaTitle || 'Guide title'}</p>
               <p className="line-clamp-2 text-sm text-muted">{metaDesc || 'Summary shown in Google results.'}</p>
             </div>
             <div className="grid gap-4">

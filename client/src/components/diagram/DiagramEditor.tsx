@@ -196,7 +196,7 @@ function Editor({ value, onChange, parts }: Props) {
       )}
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <div ref={wrapRef} className="h-[560px] overflow-hidden rounded-lg border-[1.5px] border-line bg-paper">
+        <div ref={wrapRef} className="diagram-canvas h-[560px] overflow-hidden rounded-lg border-[1.5px] border-line">
           <ReactFlow
             nodes={nodes}
             edges={edges}

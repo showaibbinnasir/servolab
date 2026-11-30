@@ -108,7 +108,7 @@ export function Toc({ slug, items, stepCount }: { slug: string; items: TocItem[]
               )}
             >
               {i.stepId && (
-                <span className={cx('flex h-4 w-4 items-center justify-center rounded-sm border', done.includes(i.stepId) ? 'border-ok bg-ok text-white' : 'border-line')}>
+                <span className={cx('flex h-4 w-4 items-center justify-center rounded-sm border', done.includes(i.stepId) ? 'border-ok bg-ok text-[#0a0e1c]' : 'border-line')}>
                   {done.includes(i.stepId) && <Icon name="check" size={10} strokeWidth={3} />}
                 </span>
               )}

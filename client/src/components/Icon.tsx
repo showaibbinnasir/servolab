@@ -55,7 +55,7 @@ export function Logo({ dark = false }: { dark?: boolean }) {
   return (
     <span className={`flex items-center gap-2.5 text-lg font-bold tracking-[0.08em] ${dark ? 'text-white' : 'text-ink'}`}>
       <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32">
-        <path d="M16 2l12 7v14l-12 7-12-7V9z" fill={dark ? '#E9E7E0' : '#14161B'} />
+        <path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#E8EBF5" />
         <circle cx="16" cy="16" r="5" fill="#FF5B1F" />
       </svg>
       SERVOLAB

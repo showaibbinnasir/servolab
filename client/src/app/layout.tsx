@@ -3,6 +3,7 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './globals.css';
+import { StarField } from '@/components/StarField';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
@@ -14,12 +15,15 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: 'Servolab' },
 };
 
-export const viewport: Viewport = { themeColor: '#14161B' };
+export const viewport: Viewport = { themeColor: '#05070f', colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <StarField />
+        {children}
+      </body>
     </html>
   );
 }

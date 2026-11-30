@@ -41,11 +41,11 @@ export const PartNode = memo(function PartNode({ data, selected }: NodeProps<Par
         position={side === 'left' ? Position.Left : Position.Right}
         isConnectable={!data.readOnly}
         style={{ top: HEADER + i * ROW + ROW / 2 }}
-        className={cx('!h-3 !w-3 !rounded-sm !border-2 !border-ink', connected.has(p.id) ? '!bg-accent' : '!bg-white')}
+        className={cx('!h-3 !w-3 !rounded-sm !border-2 !border-[#14161b]', connected.has(p.id) ? '!bg-accent' : '!bg-[#ffffff]')}
         title={p.name}
       />
       <span
-        className={cx('absolute font-mono text-[11px] leading-none whitespace-nowrap', connected.has(p.id) ? 'font-bold text-ink' : 'text-muted')}
+        className={cx('absolute font-mono text-[11px] leading-none whitespace-nowrap', connected.has(p.id) ? 'font-bold text-[#14161b]' : 'text-[#5b6170]')}
         style={{ top: HEADER + i * ROW + ROW / 2 - 5, [side]: 10 }}
       >
         {p.name}
@@ -55,18 +55,18 @@ export const PartNode = memo(function PartNode({ data, selected }: NodeProps<Par
   return (
     <div
       className={cx(
-        'relative w-[200px] rounded-lg border-[1.5px] bg-white shadow-sm',
-        selected ? 'border-accent shadow-[3px_3px_0_var(--color-accent)]' : 'border-ink',
+        'relative w-[200px] rounded-lg border-[1.5px] bg-[#ffffff] text-[#14161b] shadow-sm',
+        selected ? 'border-accent shadow-[3px_3px_0_var(--color-accent)]' : 'border-[#14161b]',
       )}
       style={{ height: HEADER + rows * ROW + 8 }}
     >
-      <div className="flex h-[34px] items-center rounded-t-md bg-ink px-2.5 text-[12px] font-bold text-white">
+      <div className="flex h-[34px] items-center rounded-t-md bg-[#14161b] px-2.5 text-[12px] font-bold text-white">
         <span className="truncate" title={data.label}>{data.label}</span>
       </div>
       {left.map((p, i) => pinRow(p, i, 'left'))}
       {right.map((p, i) => pinRow(p, i, 'right'))}
       {data.pins.length === 0 && (
-        <span className="absolute inset-x-2 text-center text-[11px] text-muted" style={{ top: HEADER + 4 }}>
+        <span className="absolute inset-x-2 text-center text-[11px] text-[#6b7280]" style={{ top: HEADER + 4 }}>
           No pins yet
         </span>
       )}
@@ -85,7 +85,7 @@ export function WireEdge({ id, sourceX, sourceY, targetX, targetY, sourcePositio
       {data?.label && (
         <EdgeLabelRenderer>
           <div
-            className="nodrag nopan pointer-events-none absolute rounded border border-ink bg-white px-1.5 py-0.5 font-mono text-[10px]"
+            className="nodrag nopan pointer-events-none absolute rounded border border-[#14161b] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] text-[#14161b]"
             style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}
           >
             {data.label}
