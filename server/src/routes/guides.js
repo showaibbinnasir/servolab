@@ -12,7 +12,7 @@ const router = Router();
 const CARD_FIELDS = 'title slug excerpt coverImage difficulty estimatedTime readingTime tags project components componentIds publishedAt featured views';
 const populateCard = [
   { path: 'project', select: 'title slug' },
-  { path: 'components.component', select: 'name slug category' },
+  { path: 'components.component', select: 'name slug category price' },
 ];
 
 async function resolveProjectId(value) {
@@ -105,7 +105,7 @@ router.get('/:slug', optionalAdmin, async (req, res) => {
   if (!(req.admin && req.query.preview)) query.status = 'published';
   const guide = await Guide.findOne(query)
     .populate('project', 'title slug slots')
-    .populate('components.component', 'name slug category image description specs')
+    .populate('components.component', 'name slug category image description specs price priceNote priceUpdatedAt buyLinks')
     .lean();
   if (!guide) throw new HttpError(404, 'Guide not found.');
 

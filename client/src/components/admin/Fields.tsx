@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { pickFile, uploadToCloudinary } from '@/lib/upload';
-import { CATEGORY_LABELS, cld, cx } from '@/lib/format';
+import { CATEGORY_LABELS, cld, cx, formatBDT } from '@/lib/format';
 import type { Component, Media } from '@/lib/types';
 import { Icon } from '@/components/Icon';
 
@@ -116,7 +116,13 @@ export function ComponentPicker({ all, value, onChange }: { all: Component[]; va
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <b className="block truncate text-sm">{row.component.name}</b>
-                  <span className="font-mono text-[11px] text-muted">{CATEGORY_LABELS[row.component.category]}</span>
+                  <span className="font-mono text-[11px] text-muted">
+                    {CATEGORY_LABELS[row.component.category]}
+                    {(() => {
+                      const price = all.find((c) => c._id === row.component._id)?.price;
+                      return price != null ? ` · ${formatBDT(price)} each` : ' · no price';
+                    })()}
+                  </span>
                 </div>
                 <label className="sr-only" htmlFor={`qty-${row.component._id}`}>Quantity</label>
                 <input

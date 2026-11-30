@@ -15,6 +15,45 @@ export interface Component {
   specs?: { label: string; value: string }[];
   aliases?: string[];
   guideCount?: number;
+  /** Typical Bangladesh market price in BDT, per unit */
+  price?: number;
+  priceNote?: string;
+  priceUpdatedAt?: string;
+  buyLinks?: { label: string; url: string }[];
+  pins?: { name: string; side: 'left' | 'right' }[];
+}
+
+export const WIRE_COLORS = ['red', 'black', 'yellow', 'green', 'blue', 'orange', 'white', 'purple', 'brown', 'grey'] as const;
+export type WireColor = (typeof WIRE_COLORS)[number];
+
+export interface DiagramPin {
+  id: string;
+  name: string;
+  side: 'left' | 'right';
+}
+
+export interface DiagramNode {
+  id: string;
+  componentId?: string;
+  label: string;
+  x: number;
+  y: number;
+  pins: DiagramPin[];
+}
+
+export interface DiagramWire {
+  id: string;
+  from: { node: string; pin: string };
+  to: { node: string; pin: string };
+  color: WireColor;
+  label?: string;
+}
+
+export interface Diagram {
+  _id?: string;
+  title: string;
+  nodes: DiagramNode[];
+  wires: DiagramWire[];
 }
 
 export interface Slot {
@@ -83,6 +122,7 @@ export interface Guide extends Omit<GuideCard, 'project'> {
   tools: string[];
   steps: Step[];
   faqs: Faq[];
+  diagrams?: Diagram[];
   costEstimate?: string;
   status: 'draft' | 'published';
   author?: { name?: string };

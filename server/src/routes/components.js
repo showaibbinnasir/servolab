@@ -4,6 +4,7 @@ import { Guide } from '../models/Guide.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { cleanText } from '../utils/sanitize.js';
 import { escapeRegex, HttpError, uniqueSlug } from '../utils/helpers.js';
+import { cleanLinks, cleanPins, cleanPrice } from '../utils/catalog.js';
 
 const router = Router();
 
@@ -22,7 +23,22 @@ function pick(body) {
     const list = Array.isArray(body.aliases) ? body.aliases : String(body.aliases).split(',');
     out.aliases = list.map((a) => cleanText(a)).filter(Boolean);
   }
+  if (body.price !== undefined) out.price = cleanPrice(body.price);
+  if (body.priceNote !== undefined) out.priceNote = cleanText(body.priceNote).slice(0, 60);
+  if (body.buyLinks !== undefined) out.buyLinks = cleanLinks(body.buyLinks);
+  if (body.pins !== undefined) out.pins = cleanPins(body.pins);
   return out;
+}
+
+/** Set/clear the price, stamping priceUpdatedAt only when the value really changes. */
+function applyPrice(data, previous) {
+  if (!('price' in data)) return;
+  if (data.price === null) {
+    data.$unset = { price: 1, priceUpdatedAt: 1 };
+    delete data.price;
+  } else if (data.price !== previous) {
+    data.priceUpdatedAt = new Date();
+  }
 }
 
 router.get('/categories', (_req, res) => res.json({ categories: COMPONENT_CATEGORIES }));
@@ -62,6 +78,8 @@ router.post('/', requireAdmin, async (req, res) => {
   const data = pick(req.body || {});
   if (!data.name) throw new HttpError(400, 'Name is required.');
   data.slug = await uniqueSlug(Component, req.body.slug || data.name);
+  if (data.price === null) delete data.price;
+  else if (data.price !== undefined) data.priceUpdatedAt = new Date();
   const component = await Component.create(data);
   res.status(201).json({ component });
 });
@@ -69,6 +87,9 @@ router.post('/', requireAdmin, async (req, res) => {
 router.put('/:id', requireAdmin, async (req, res) => {
   const data = pick(req.body || {});
   if (req.body.slug) data.slug = await uniqueSlug(Component, req.body.slug, req.params.id);
+  const existing = await Component.findById(req.params.id).select('price').lean();
+  if (!existing) throw new HttpError(404, 'Component not found.');
+  applyPrice(data, existing.price);
   const component = await Component.findByIdAndUpdate(req.params.id, data, { returnDocument: 'after', runValidators: true });
   if (!component) throw new HttpError(404, 'Component not found.');
   res.json({ component });

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
-import { cld, cx, DIFFICULTY_LABEL } from '@/lib/format';
+import { cld, cx, DIFFICULTY_LABEL, formatBDT, partsCost } from '@/lib/format';
 import type { Difficulty, GuideCard as GuideCardT, Project } from '@/lib/types';
 
 export function DifficultyBadge({ level }: { level: Difficulty }) {
@@ -29,14 +29,23 @@ function Thumb({ url, alt, label }: { url?: string; alt: string; label: string }
   );
 }
 
-export function GuideCard({ guide, selected }: { guide: GuideCardT; selected?: string[] }) {
+/**
+ * `selected` highlights matching parts in green.
+ * `haveIds` (from the part picker) are parts the learner already owns: the link
+ * passes them on so the guide's BOM ticks them, and the cost shown excludes them.
+ */
+export function GuideCard({ guide, selected, haveIds }: { guide: GuideCardT; selected?: string[]; haveIds?: string[] }) {
   const sel = new Set(selected || []);
+  const have = new Set(haveIds || []);
+  const toBuy = guide.components.filter((c) => c.component && !have.has(c.component._id));
+  const cost = partsCost(toBuy);
+  const href = haveIds?.length ? `/guides/${guide.slug}?have=${haveIds.join(',')}` : `/guides/${guide.slug}`;
   return (
     <article className="card card-hover group relative flex flex-col overflow-hidden">
       <Thumb url={guide.coverImage?.url} alt="" label={guide.project?.title || 'Guide'} />
       <div className="flex flex-1 flex-col gap-3 p-5">
         <h3 className="text-lg leading-snug font-bold">
-          <Link href={`/guides/${guide.slug}`} className="after:absolute after:inset-0 focus:outline-none">
+          <Link href={href} className="after:absolute after:inset-0 focus:outline-none">
             <span className="relative">{guide.title}</span>
           </Link>
         </h3>
@@ -63,7 +72,15 @@ export function GuideCard({ guide, selected }: { guide: GuideCardT; selected?: s
               <Icon name="clock" size={13} /> {guide.estimatedTime}
             </span>
           )}
-          <span className="ml-auto">{guide.readingTime || 1} min read</span>
+          <span className="ml-auto text-right">
+            {cost.total > 0 ? (
+              <span title={cost.unpriced ? `${cost.unpriced} part(s) not priced yet` : 'Estimated parts cost (Bangladesh)'} className="font-bold text-ink">
+                {have.size ? 'To buy ' : ''}≈ {formatBDT(cost.total)}{cost.unpriced ? '+' : ''}
+              </span>
+            ) : (
+              `${guide.readingTime || 1} min read`
+            )}
+          </span>
         </div>
       </div>
     </article>

@@ -12,6 +12,7 @@ import { Guide } from './models/Guide.js';
 import { ContentRequest } from './models/ContentRequest.js';
 import { slugify } from './utils/helpers.js';
 import { requestSignature } from './utils/match.js';
+import { DEFAULT_PINS } from './data/defaultPins.js';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const code = (lang, src) => `<pre><code class="language-${lang}">${esc(src.trim())}</code></pre>`;
@@ -49,7 +50,7 @@ async function main() {
   for (const [name, category, description, aliases] of COMPONENTS) {
     const doc = await Component.findOneAndUpdate(
       { slug: slugify(name) },
-      { name, slug: slugify(name), category, description, aliases },
+      { name, slug: slugify(name), category, description, aliases, pins: DEFAULT_PINS[slugify(name)] || [] },
       { upsert: true, returnDocument: 'after' },
     );
     comps[aliases[0]] = doc;
@@ -86,7 +87,51 @@ async function main() {
   });
 
   // ---------------- Guide 1: UNO + L298N + HC-05 ----------------
+  // A diagram node keeps its own copy of the part's pins (ids p0, p1, …).
+  const node = (id, comp, x, y, label) => ({
+    id, componentId: String(comp._id), label: label || comp.name, x, y,
+    pins: comp.pins.map((p, i) => ({ id: `p${i}`, name: p.name, side: p.side })),
+  });
+  const pin = (n, name) => {
+    const found = n.pins.find((p) => p.name === name);
+    if (!found) throw new Error(`Seed diagram: no pin ${name} on ${n.label}`);
+    return { node: n.id, pin: found.id };
+  };
+  const nUno = node('uno', comps.uno, -330, 0);
+  const nDrv = node('l298n', comps.l298, 80, 60);
+  const nBt = node('hc05', comps.hc05, -640, 80);
+  const nMl = node('motorL', comps['bo motor'], 420, 20, 'Left motor');
+  const nMr = node('motorR', comps['bo motor'], 420, 170, 'Right motor');
+  const nBat = node('battery', comps['18650'], -300, 520, 'Battery 7.4 V');
+  let w = 0;
+  const wire = (a, b, color, label = '') => ({ id: `w${++w}`, from: a, to: b, color, label });
+  const unoDiagram = {
+    title: 'Full wiring',
+    nodes: [nUno, nDrv, nBt, nMl, nMr, nBat],
+    wires: [
+      wire(pin(nBat, '+'), pin(nDrv, '+12V'), 'red', 'via switch'),
+      wire(pin(nBat, '−'), pin(nDrv, 'GND'), 'black'),
+      wire(pin(nDrv, 'GND'), pin(nUno, 'GND'), 'black'),
+      wire(pin(nDrv, '+5V'), pin(nUno, '5V'), 'red'),
+      wire(pin(nUno, 'D5~'), pin(nDrv, 'ENA'), 'yellow'),
+      wire(pin(nUno, 'D7'), pin(nDrv, 'IN1'), 'green'),
+      wire(pin(nUno, 'D8'), pin(nDrv, 'IN2'), 'blue'),
+      wire(pin(nUno, 'D9~'), pin(nDrv, 'IN3'), 'purple'),
+      wire(pin(nUno, 'D4'), pin(nDrv, 'IN4'), 'white'),
+      wire(pin(nUno, 'D6~'), pin(nDrv, 'ENB'), 'orange'),
+      wire(pin(nDrv, 'OUT1'), pin(nMl, 'M+'), 'red'),
+      wire(pin(nDrv, 'OUT2'), pin(nMl, 'M−'), 'black'),
+      wire(pin(nDrv, 'OUT3'), pin(nMr, 'M+'), 'red'),
+      wire(pin(nDrv, 'OUT4'), pin(nMr, 'M−'), 'black'),
+      wire(pin(nBt, 'VCC'), pin(nUno, '5V'), 'red'),
+      wire(pin(nBt, 'GND'), pin(nUno, 'GND'), 'black'),
+      wire(pin(nBt, 'TXD'), pin(nUno, 'D10~'), 'green'),
+      wire(pin(nBt, 'RXD'), pin(nUno, 'D11~'), 'yellow', '1k/2k divider'),
+    ],
+  };
+
   await Guide.create({
+    diagrams: [unoDiagram],
     title: 'Bluetooth Soccer Robot with Arduino UNO and L298N',
     slug: 'soccer-robot-arduino-uno-l298n-hc05',
     project: soccer._id,

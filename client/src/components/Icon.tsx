@@ -28,6 +28,8 @@ const PATHS: Record<string, string> = {
   duplicate: 'M8 8h12v12H8zM4 16V4h12',
   wrench: 'M14 6a4 4 0 0 0 5 5l-9 9-4-4 9-9a4 4 0 0 1-1-1z',
   send: 'M4 12l16-8-6 16-3-7z',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+  wire: 'M4 6h4a4 4 0 0 1 4 4v4a4 4 0 0 0 4 4h4M2 6h2M20 18h2',
 };
 
 export function Icon({ name, size = 18, className = '', strokeWidth = 2 }: { name: string; size?: number; className?: string; strokeWidth?: number }) {

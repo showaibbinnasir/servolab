@@ -92,7 +92,7 @@ export function Configurator({ project, initialSelection, initialResult }: { pro
           ))}
         </div>
         <p className="mt-5 border-t border-dashed border-line pt-4 font-mono text-[11px] text-muted">
-          Numbers show how many builds use each part. Leave a slot empty if you don&apos;t mind.
+          Numbers show how many builds use each part. Leave a slot empty if you don&apos;t mind. Parts you pick count as ones you already own in the guide&apos;s parts list.
         </p>
       </aside>
 
@@ -108,7 +108,7 @@ export function Configurator({ project, initialSelection, initialResult }: { pro
           </div>
           {result.exact.length > 0 ? (
             <div className="grid gap-5 sm:grid-cols-2">
-              {result.exact.map((g) => <GuideCard key={g._id} guide={g} selected={selectedIds} />)}
+              {result.exact.map((g) => <GuideCard key={g._id} guide={g} selected={selectedIds} haveIds={selectedIds} />)}
             </div>
           ) : noExact ? (
             <div className="card border-accent bg-accent-soft/40 p-6">
@@ -138,7 +138,7 @@ export function Configurator({ project, initialSelection, initialResult }: { pro
                   <span className="font-mono text-xs text-muted">
                     Uses {g.match?.matched.length} of your {selectedIds.length} parts · differs on {g.match?.missing.map((id) => nameOf.get(id)).join(', ')}
                   </span>
-                  <GuideCard guide={g} selected={selectedIds} />
+                  <GuideCard guide={g} selected={selectedIds} haveIds={selectedIds} />
                 </div>
               ))}
             </div>

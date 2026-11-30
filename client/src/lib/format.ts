@@ -47,3 +47,21 @@ export function cld(url: string | undefined, width: number) {
 }
 
 export const cx = (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(' ');
+
+/** ৳1,250 — Bangladeshi taka, grouped the way it's usually written online */
+export function formatBDT(amount?: number | null) {
+  if (amount === undefined || amount === null || Number.isNaN(amount)) return '—';
+  return `৳${Math.round(amount).toLocaleString('en-IN')}`;
+}
+
+/** Total of priced parts (quantity × unit price) and how many parts have no price yet. */
+export function partsCost(rows: { component?: { price?: number } | null; quantity: number }[]) {
+  let total = 0;
+  let unpriced = 0;
+  for (const r of rows) {
+    const p = r.component?.price;
+    if (typeof p === 'number') total += p * r.quantity;
+    else unpriced += 1;
+  }
+  return { total, unpriced };
+}

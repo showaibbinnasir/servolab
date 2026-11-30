@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiError, revalidateSite } from '@/lib/api';
-import { cx, slugify } from '@/lib/format';
-import type { Component, ContentRequest, Difficulty, Guide, Media, Project } from '@/lib/types';
+import { cx, formatBDT, partsCost, slugify } from '@/lib/format';
+import type { Component, ContentRequest, Diagram, Difficulty, Guide, Media, Project } from '@/lib/types';
+import { DiagramEditorLazy } from '@/components/diagram/Lazy';
 import { RichEditor } from '@/components/admin/RichEditor';
 import { ComponentPicker, ImageField, Panel, StatusPill, TagInput, type ComponentRow } from '@/components/admin/Fields';
 import { useAdmin } from '@/components/admin/AdminShell';
@@ -14,6 +15,7 @@ import { Icon } from '@/components/Icon';
 type Item = { key: string; _id?: string };
 type StepItem = Item & { title: string; content: string; open: boolean };
 type FaqItem = Item & { question: string; answer: string; open: boolean };
+type DiagramItem = Diagram & { key: string };
 
 type Form = {
   title: string;
@@ -26,6 +28,7 @@ type Form = {
   tools: string[];
   steps: StepItem[];
   faqs: FaqItem[];
+  diagrams: DiagramItem[];
   tags: string[];
   difficulty: Difficulty;
   estimatedTime: string;
@@ -50,6 +53,7 @@ const blank = (): Form => ({
   tools: [],
   steps: [emptyStep()],
   faqs: [],
+  diagrams: [],
   tags: [],
   difficulty: 'beginner',
   estimatedTime: '',
@@ -72,6 +76,7 @@ function fromGuide(g: Guide): Form {
     tools: g.tools || [],
     steps: g.steps.map((s) => ({ key: s._id || newKey(), _id: s._id, title: s.title, content: s.content, open: false })),
     faqs: g.faqs.map((f) => ({ key: f._id || newKey(), _id: f._id, question: f.question, answer: f.answer, open: false })),
+    diagrams: (g.diagrams || []).map((d) => ({ ...d, key: d._id || newKey() })),
     tags: g.tags || [],
     difficulty: g.difficulty,
     estimatedTime: g.estimatedTime || '',
@@ -104,6 +109,7 @@ export function GuideEditor({ guideId, requestId }: { guideId?: string; requestI
   const [slugTouched, setSlugTouched] = useState(Boolean(guideId));
   const [fromRequest, setFromRequest] = useState<ContentRequest | null>(null);
   const [savedSlug, setSavedSlug] = useState('');
+  const [activeDiagram, setActiveDiagram] = useState(0);
 
   useEffect(() => {
     (async () => {
@@ -158,6 +164,7 @@ export function GuideEditor({ guideId, requestId }: { guideId?: string; requestI
         components: form.components.map((c) => ({ component: c.component._id, quantity: c.quantity, note: c.note })),
         steps: form.steps.map(({ _id, title, content }) => ({ _id, title, content })),
         faqs: form.faqs.map(({ _id, question, answer }) => ({ _id, question, answer })),
+        diagrams: form.diagrams.map(({ title, nodes, wires }) => ({ title, nodes, wires })),
         fulfillsRequest: requestId,
       };
       try {
@@ -200,6 +207,17 @@ export function GuideEditor({ guideId, requestId }: { guideId?: string; requestI
     const cats = new Set(form.components.map((c) => c.component.category));
     return project.slots.map((s) => ({ ...s, covered: cats.has(s.category) }));
   }, [project, form.components]);
+
+  // Parts offered in the diagram editor: this guide's components, with pins from the catalog
+  const diagramParts = useMemo(
+    () => form.components.map((c) => catalog.find((x) => x._id === c.component._id) || (c.component as Component)),
+    [form.components, catalog],
+  );
+  const cost = partsCost(form.components.map((c) => ({ quantity: c.quantity, component: catalog.find((x) => x._id === c.component._id) })));
+  const updateDiagram = useCallback((key: string, d: Diagram) => {
+    setForm((f) => ({ ...f, diagrams: f.diagrams.map((x) => (x.key === key ? { ...x, ...d, title: x.title } : x)) }));
+    setDirty(true);
+  }, []);
 
   const updateStep = (i: number, patch: Partial<StepItem>) => set('steps', form.steps.map((s, idx) => (idx === i ? { ...s, ...patch } : s)));
   const updateFaq = (i: number, patch: Partial<FaqItem>) => set('faqs', form.faqs.map((f, idx) => (idx === i ? { ...f, ...patch } : f)));
@@ -359,6 +377,69 @@ export function GuideEditor({ guideId, requestId }: { guideId?: string; requestI
             </button>
           </Panel>
 
+          <Panel title={`Wiring diagrams (${form.diagrams.length})`}>
+            <p className="-mt-2 mb-3 text-sm text-muted">Show how the parts connect. Learners see the diagram and an automatic connection list on the guide page.</p>
+            {form.diagrams.length > 0 && (
+              <div className="mb-3 flex flex-wrap items-center gap-2" role="tablist" aria-label="Diagrams">
+                {form.diagrams.map((d, i) => (
+                  <button
+                    key={d.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === activeDiagram}
+                    onClick={() => setActiveDiagram(i)}
+                    className={i === activeDiagram ? 'btn-dark btn-sm' : 'btn-outline btn-sm'}
+                  >
+                    {d.title || `Diagram ${i + 1}`}
+                  </button>
+                ))}
+              </div>
+            )}
+            {form.diagrams[activeDiagram] && (() => {
+              const d = form.diagrams[activeDiagram];
+              return (
+                <div className="flex flex-col gap-3" key={d.key}>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="min-w-60 flex-1">
+                      <label htmlFor="dg-title" className="label text-xs">Diagram title</label>
+                      <input
+                        id="dg-title"
+                        value={d.title}
+                        onChange={(e) => set('diagrams', form.diagrams.map((x) => (x.key === d.key ? { ...x, title: e.target.value } : x)))}
+                        className="input py-2 text-sm"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-danger btn-sm"
+                      onClick={() => {
+                        if (d.nodes.length && !window.confirm(`Delete the diagram “${d.title}”?`)) return;
+                        set('diagrams', form.diagrams.filter((x) => x.key !== d.key));
+                        setActiveDiagram(0);
+                      }}
+                    >
+                      <Icon name="trash" size={14} /> Delete diagram
+                    </button>
+                  </div>
+                  {form.components.length === 0 && (
+                    <p className="rounded-md bg-accent-soft/50 px-3 py-2 text-sm">Tip: add the guide&apos;s components in the sidebar first — they then appear in <b>+ Add part</b> with their pins.</p>
+                  )}
+                  <DiagramEditorLazy value={d} parts={diagramParts} onChange={(next: Diagram) => updateDiagram(d.key, next)} />
+                </div>
+              );
+            })()}
+            <button
+              type="button"
+              className="btn-outline mt-3 w-full border-dashed"
+              onClick={() => {
+                set('diagrams', [...form.diagrams, { key: newKey(), title: form.diagrams.length ? `Wiring diagram ${form.diagrams.length + 1}` : 'Full wiring', nodes: [], wires: [] }]);
+                setActiveDiagram(form.diagrams.length);
+              }}
+            >
+              <Icon name="wire" size={16} /> Add wiring diagram
+            </button>
+          </Panel>
+
           <Panel title="Search engine preview">
             <div className="mb-4 rounded-lg border border-grid bg-white p-4">
               <p className="truncate text-xs text-ok">servolab › guides › {form.slug || 'your-guide'}</p>
@@ -393,6 +474,15 @@ export function GuideEditor({ guideId, requestId }: { guideId?: string; requestI
               <span className="label">Components used</span>
               <ComponentPicker all={catalog} value={form.components} onChange={(v) => set('components', v)} />
             </div>
+            {form.components.length > 0 && (
+              <p className="mt-3 flex justify-between rounded-md bg-paper px-3 py-2 font-mono text-sm">
+                <span>Parts cost</span>
+                <b>
+                  {formatBDT(cost.total)}
+                  {cost.unpriced > 0 && <span className="font-normal text-muted"> + {cost.unpriced} unpriced</span>}
+                </b>
+              </p>
+            )}
             {slotCoverage.length > 0 && (
               <div className="mt-4 rounded-md bg-paper p-3">
                 <p className="mb-2 font-mono text-[11px] text-muted uppercase">Configurator slots</p>

@@ -20,6 +20,13 @@ const componentUseSchema = new mongoose.Schema(
   { _id: false },
 );
 
+/** Wiring diagram drawn in the admin editor (validated by utils/diagram.js before saving). */
+const diagramSchema = new mongoose.Schema({
+  title: { type: String, default: 'Wiring diagram' },
+  nodes: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  wires: { type: [mongoose.Schema.Types.Mixed], default: [] },
+});
+
 const guideSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
@@ -34,6 +41,7 @@ const guideSchema = new mongoose.Schema(
     tools: [{ type: String, trim: true }],
     steps: { type: [stepSchema], default: [] },
     faqs: { type: [faqSchema], default: [] },
+    diagrams: { type: [diagramSchema], default: [] },
     tags: [{ type: String, trim: true, lowercase: true }],
     difficulty: { type: String, enum: ['beginner', 'intermediate', 'advanced'], default: 'beginner' },
     estimatedTime: { type: String, default: '' },

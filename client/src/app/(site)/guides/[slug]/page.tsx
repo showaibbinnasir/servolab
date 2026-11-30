@@ -3,10 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { serverGet, serverGetAsAdmin } from '@/lib/server-api';
 import type { Guide, GuideCard as GuideCardT } from '@/lib/types';
-import { CATEGORY_LABELS, cld, formatDate } from '@/lib/format';
+import { cld, formatDate } from '@/lib/format';
 import { DifficultyBadge, GuideCard } from '@/components/site/Cards';
 import { CodeEnhancer, Helpful, ShareButton, StepDone, Toc, ViewTracker } from '@/components/site/GuideClient';
 import { Icon } from '@/components/Icon';
+import { Bom } from '@/components/site/Bom';
+import { DiagramViewerLazy } from '@/components/diagram/Lazy';
+import { describeEnd, WIRE_HEX } from '@/lib/diagram';
 
 type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string }> };
 type GuideRes = { guide: Guide; variants: GuideCardT[]; related: GuideCardT[] };
@@ -35,9 +38,11 @@ export default async function GuidePage({ params, searchParams }: Params) {
   const stepId = (i: number) => guide.steps[i]._id || String(i);
   const myParts = new Set(guide.components.map((c) => c.component?._id));
 
+  const diagrams = (guide.diagrams || []).filter((d) => d.nodes.length);
   const toc = [
     { id: 'overview', label: 'Overview' },
-    { id: 'parts', label: 'What you need' },
+    { id: 'parts', label: 'Parts list & cost' },
+    ...(diagrams.length ? [{ id: 'wiring', label: 'Wiring diagram' }] : []),
     ...guide.steps.map((s, i) => ({ id: `step-${i + 1}`, label: `${i + 1}. ${s.title}`, stepId: stepId(i) })),
     ...(guide.faqs.length ? [{ id: 'faq', label: 'Common problems' }] : []),
     ...(variants.length ? [{ id: 'variants', label: 'Other part combos' }] : []),
@@ -130,26 +135,9 @@ export default async function GuidePage({ params, searchParams }: Params) {
           </section>
 
           <section id="parts" className="scroll-mt-24" aria-labelledby="parts-h">
-            <h2 id="parts-h" className="mb-4 text-2xl font-bold">What you need</h2>
-            <div className="card overflow-x-auto">
-              <table className="w-full text-left text-[15px]">
-                <thead className="bg-grid font-mono text-xs uppercase">
-                  <tr><th className="px-4 py-3">Component</th><th className="px-4 py-3">Type</th><th className="px-4 py-3 text-right">Qty</th></tr>
-                </thead>
-                <tbody>
-                  {guide.components.map((c) => (
-                    <tr key={c.component?._id} className="border-t border-grid align-top">
-                      <td className="px-4 py-3">
-                        <b>{c.component?.name}</b>
-                        {c.note && <span className="block text-sm text-muted">{c.note}</span>}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-xs text-muted">{CATEGORY_LABELS[c.component?.category] || c.component?.category}</td>
-                      <td className="px-4 py-3 text-right font-mono">{c.quantity}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <h2 id="parts-h" className="mb-1 text-2xl font-bold">Parts list &amp; cost</h2>
+            <p className="mb-4 text-muted">Tick what you already own to see what&apos;s left to buy. Download or print it for the shop.</p>
+            <Bom slug={guide.slug} title={guide.title} rows={guide.components} />
             {guide.tools.length > 0 && (
               <div className="mt-5">
                 <h3 className="mb-2 font-bold">Tools</h3>
@@ -163,6 +151,50 @@ export default async function GuidePage({ params, searchParams }: Params) {
               <Link href={`/projects/${guide.project.slug}`} className="font-semibold text-accent-dark underline">Find the build for your components</Link>
             </p>
           </section>
+
+          {diagrams.length > 0 && (
+            <section id="wiring" className="scroll-mt-24" aria-labelledby="wiring-h">
+              <h2 id="wiring-h" className="mb-1 text-2xl font-bold">Wiring diagram</h2>
+              <p className="mb-4 text-muted">Drag to pan, use + / − to zoom. Every connection is also listed below the diagram.</p>
+              <div className="flex flex-col gap-8">
+                {diagrams.map((d, di) => (
+                  <figure key={d._id || di} className="flex flex-col gap-3">
+                    {diagrams.length > 1 && <figcaption className="text-lg font-bold">{d.title}</figcaption>}
+                    <DiagramViewerLazy diagram={d} />
+                    <details className="card px-4" open={d.wires.length <= 20}>
+                      <summary className="cursor-pointer py-3 font-semibold">Connection list ({d.wires.length} wires)</summary>
+                      <div className="overflow-x-auto pb-3">
+                        <table className="w-full min-w-[520px] text-left text-sm">
+                          <thead className="font-mono text-xs text-muted uppercase">
+                            <tr><th className="py-2 pr-3">From</th><th className="py-2 pr-3">To</th><th className="py-2 pr-3">Wire</th><th className="py-2">Note</th></tr>
+                          </thead>
+                          <tbody>
+                            {d.wires.map((w) => {
+                              const a = describeEnd(d, w.from);
+                              const b = describeEnd(d, w.to);
+                              return (
+                                <tr key={w.id} className="border-t border-grid">
+                                  <td className="py-2 pr-3">{a.part} <b className="font-mono">{a.pin}</b></td>
+                                  <td className="py-2 pr-3">{b.part} <b className="font-mono">{b.pin}</b></td>
+                                  <td className="py-2 pr-3">
+                                    <span className="inline-flex items-center gap-1.5 font-mono text-xs">
+                                      <span aria-hidden="true" className="inline-block h-3 w-6 rounded-sm border border-ink/40" style={{ background: WIRE_HEX[w.color] }} />
+                                      {w.color}
+                                    </span>
+                                  </td>
+                                  <td className="py-2 text-muted">{w.label}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </details>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
 
           <div className="flex flex-col gap-12">
             {guide.steps.map((s, i) => (

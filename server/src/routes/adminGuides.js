@@ -4,6 +4,7 @@ import { ContentRequest } from '../models/ContentRequest.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { cleanHtml, cleanText } from '../utils/sanitize.js';
 import { escapeRegex, HttpError, isId, uniqueSlug } from '../utils/helpers.js';
+import { cleanDiagrams } from '../utils/diagram.js';
 
 const router = Router();
 router.use(requireAdmin);
@@ -34,6 +35,7 @@ function pick(body) {
       .filter((f) => f && f.question)
       .map((f) => ({ ...(isId(f._id) ? { _id: f._id } : {}), question: cleanText(f.question), answer: cleanHtml(f.answer) }));
   }
+  if (body.diagrams !== undefined) out.diagrams = cleanDiagrams(body.diagrams);
   if (body.seo) out.seo = { metaTitle: cleanText(body.seo.metaTitle), metaDescription: cleanText(body.seo.metaDescription) };
   if (body.authorName !== undefined) out['author.name'] = cleanText(body.authorName);
   return out;
@@ -67,7 +69,7 @@ router.get('/', async (req, res) => {
 });
 
 router.get('/:id', async (req, res) => {
-  const guide = await Guide.findById(req.params.id).populate('components.component', 'name slug category').lean();
+  const guide = await Guide.findById(req.params.id).populate('components.component', 'name slug category price pins').lean();
   if (!guide) throw new HttpError(404, 'Guide not found.');
   res.json({ guide });
 });
@@ -113,6 +115,7 @@ router.post('/:id/duplicate', async (req, res) => {
     featured: false,
     steps: source.steps.map(({ _id: _s, ...s }) => s),
     faqs: source.faqs.map(({ _id: _f, ...f }) => f),
+    diagrams: (source.diagrams || []).map(({ _id: _d, ...d }) => d),
   });
   res.status(201).json({ guide: copy });
 });
