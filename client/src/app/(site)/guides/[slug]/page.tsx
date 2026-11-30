@@ -239,7 +239,9 @@ export default async function GuidePage({ params, searchParams }: Params) {
             </section>
           )}
 
-          <div className="card bg-paper p-5"><Helpful slug={guide.slug} /></div>
+          <div className="card bg-paper p-5" id="feedback">
+            <Helpful slug={guide.slug} hasFaq={guide.faqs.length > 0} steps={guide.steps.map((s, i) => ({ id: stepId(i), title: s.title }))} />
+          </div>
 
           {variants.length > 0 && (
             <section id="variants" className="scroll-mt-24" aria-labelledby="var-h">

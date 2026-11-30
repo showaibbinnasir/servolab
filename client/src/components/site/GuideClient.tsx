@@ -121,25 +121,138 @@ export function Toc({ slug, items, stepCount }: { slug: string; items: TocItem[]
   );
 }
 
-export function Helpful({ slug }: { slug: string }) {
-  const [sent, setSent] = useState<'yes' | 'no' | null>(null);
-  async function vote(value: 'yes' | 'no') {
-    setSent(value);
-    fetch(`/api/guides/${slug}/helpful`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value }) }).catch(() => {});
+type StepRef = { id: string; title: string };
+
+/**
+ * "Did this guide work?" — on "I got stuck" it opens every question in the
+ * troubleshooting section, scrolls there, and offers a short form to report
+ * where they got stuck (sent to the admin's Stuck reports).
+ */
+export function Helpful({ slug, steps, hasFaq }: { slug: string; steps: StepRef[]; hasFaq: boolean }) {
+  const [state, setState] = useState<'ask' | 'yes' | 'stuck' | 'sent'>('ask');
+  const done = useProgress(slug);
+  const firstUndone = steps.findIndex((s) => !done.includes(s.id));
+  const [form, setForm] = useState({ step: '', message: '', name: '', email: '', website: '' });
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+
+  function openFaq() {
+    const faq = document.getElementById('faq');
+    if (!faq) return;
+    faq.querySelectorAll('details').forEach((d) => (d.open = true));
+    faq.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const heading = document.getElementById('faq-h');
+    heading?.setAttribute('tabindex', '-1');
+    heading?.focus({ preventScroll: true });
   }
-  if (sent) {
+
+  function vote(value: 'yes' | 'no') {
+    fetch(`/api/guides/${slug}/helpful`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ value }) }).catch(() => {});
+    if (value === 'yes') return setState('yes');
+    // Guess the step they're on: the first one not yet marked done
+    setForm((f) => ({ ...f, step: f.step || (firstUndone >= 0 ? String(firstUndone + 1) : '') }));
+    setState('stuck');
+    if (hasFaq) openFaq();
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setSending(true);
+    setError('');
+    try {
+      const res = await fetch('/api/help', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guide: slug, ...form, step: form.step ? Number(form.step) : undefined }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not send. Please try again.');
+      setState('sent');
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  if (state === 'yes') return <p role="status" className="font-semibold">Thanks! Glad your robot is moving.</p>;
+  if (state === 'sent') {
     return (
-      <p role="status" className="font-semibold">
-        {sent === 'yes' ? 'Thanks! Glad your robot is moving.' : 'Thanks — tell us what went wrong with a request so we can improve this guide.'}
+      <p role="status" className="flex items-start gap-2 font-semibold text-ok">
+        <Icon name="check" size={20} /> Thanks — we got it.{form.email ? ' We’ll email you when we have an answer.' : ''} Common fixes get added to this guide’s troubleshooting section.
       </p>
     );
   }
+  if (state === 'ask') {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="font-semibold">Did this guide work for you?</span>
+        <button className="btn-outline btn-sm" onClick={() => vote('yes')}>Yes, it works</button>
+        <button className="btn-outline btn-sm" onClick={() => vote('no')}>I got stuck</button>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <span className="font-semibold">Did this guide work for you?</span>
-      <button className="btn-outline btn-sm" onClick={() => vote('yes')}>Yes, it works</button>
-      <button className="btn-outline btn-sm" onClick={() => vote('no')}>I got stuck</button>
-    </div>
+    <form onSubmit={submit} className="relative flex flex-col gap-4" aria-labelledby="stuck-h">
+      <div>
+        <h2 id="stuck-h" className="text-lg font-bold">Still stuck? Tell us where</h2>
+        <p className="text-sm text-muted">
+          {hasFaq ? (
+            <>
+              We opened the <button type="button" onClick={openFaq} className="font-semibold text-accent-dark underline">common problems</button> above — check if yours is there first.{' '}
+            </>
+          ) : null}
+          Otherwise describe what happened and we&apos;ll help.
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div>
+          <label htmlFor="stuck-step" className="label">Which step?</label>
+          <select id="stuck-step" value={form.step} onChange={set('step')} className="input">
+            <option value="">Not sure / whole build</option>
+            {steps.map((s, i) => (
+              <option key={s.id} value={i + 1}>{i + 1}. {s.title}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="stuck-msg" className="label">What went wrong?</label>
+          <textarea
+            id="stuck-msg"
+            required
+            minLength={5}
+            maxLength={1500}
+            rows={3}
+            value={form.message}
+            onChange={set('message')}
+            className="input"
+            placeholder="e.g. Upload works but the motors don't move when I press forward in the app"
+          />
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="stuck-name" className="label">Name <span className="font-normal text-muted">(optional)</span></label>
+          <input id="stuck-name" autoComplete="name" value={form.name} onChange={set('name')} className="input" />
+        </div>
+        <div>
+          <label htmlFor="stuck-email" className="label">Email <span className="font-normal text-muted">(to get an answer)</span></label>
+          <input id="stuck-email" type="email" autoComplete="email" value={form.email} onChange={set('email')} className="input" />
+        </div>
+      </div>
+      <div aria-hidden="true" className="absolute -left-[9999px]">
+        <label htmlFor="stuck-web">Website</label>
+        <input id="stuck-web" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
+      </div>
+      {error && <p role="alert" className="font-semibold text-danger">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn-primary" disabled={sending}><Icon name="send" size={16} /> {sending ? 'Sending…' : 'Send to the Servolab team'}</button>
+        <button type="button" className="btn-ghost" onClick={() => setState('ask')}>Cancel</button>
+      </div>
+    </form>
   );
 }
 

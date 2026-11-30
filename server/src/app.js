@@ -13,6 +13,7 @@ import adminGuideRoutes from './routes/adminGuides.js';
 import requestRoutes from './routes/requests.js';
 import uploadRoutes from './routes/uploads.js';
 import statsRoutes from './routes/stats.js';
+import helpRoutes from './routes/help.js';
 import { errorHandler, notFound } from './middleware/error.js';
 
 export function createApp() {
@@ -38,6 +39,7 @@ export function createApp() {
   app.use('/api/projects', projectRoutes);
   app.use('/api/guides', guideRoutes);
   app.use('/api/requests', requestRoutes);
+  app.use('/api/help', helpRoutes);
   app.use('/api/admin/guides', adminGuideRoutes);
   app.use('/api/admin/stats', statsRoutes);
   app.use('/api/uploads', uploadRoutes);

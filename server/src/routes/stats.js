@@ -4,11 +4,12 @@ import { Guide } from '../models/Guide.js';
 import { Project } from '../models/Project.js';
 import { Component } from '../models/Component.js';
 import { ContentRequest } from '../models/ContentRequest.js';
+import { HelpRequest } from '../models/HelpRequest.js';
 
 const router = Router();
 
 router.get('/', requireAdmin, async (_req, res) => {
-  const [published, drafts, projects, components, openRequests, topRequests, recentGuides, popularGuides] = await Promise.all([
+  const [published, drafts, projects, components, openRequests, topRequests, recentGuides, popularGuides, openHelp] = await Promise.all([
     Guide.countDocuments({ status: 'published' }),
     Guide.countDocuments({ status: 'draft' }),
     Project.countDocuments(),
@@ -22,8 +23,9 @@ router.get('/', requireAdmin, async (_req, res) => {
       .lean(),
     Guide.find().select('title status updatedAt project').populate('project', 'title').sort({ updatedAt: -1 }).limit(6).lean(),
     Guide.find({ status: 'published' }).select('title slug views helpful').sort({ views: -1 }).limit(5).lean(),
+    HelpRequest.countDocuments({ status: 'open' }),
   ]);
-  res.json({ counts: { published, drafts, projects, components, openRequests }, topRequests, recentGuides, popularGuides });
+  res.json({ counts: { published, drafts, projects, components, openRequests, openHelp }, topRequests, recentGuides, popularGuides });
 });
 
 export default router;

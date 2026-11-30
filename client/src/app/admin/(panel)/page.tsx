@@ -10,7 +10,7 @@ import { Panel, StatusPill } from '@/components/admin/Fields';
 import { Icon } from '@/components/Icon';
 
 type Stats = {
-  counts: { published: number; drafts: number; projects: number; components: number; openRequests: number };
+  counts: { published: number; drafts: number; projects: number; components: number; openRequests: number; openHelp?: number };
   topRequests: ContentRequest[];
   recentGuides: { _id: string; title: string; status: string; updatedAt: string; project?: { title: string } }[];
   popularGuides: { _id: string; title: string; slug: string; views: number; helpful?: { yes: number; no: number } }[];
@@ -29,6 +29,7 @@ export default function DashboardPage() {
         { label: 'Published guides', value: stats.counts.published, href: '/admin/guides?status=published' },
         { label: 'Drafts', value: stats.counts.drafts, href: '/admin/guides?status=draft' },
         { label: 'Open requests', value: stats.counts.openRequests, href: '/admin/requests', hot: stats.counts.openRequests > 0 },
+        { label: 'Stuck reports', value: stats.counts.openHelp || 0, href: '/admin/help', hot: (stats.counts.openHelp || 0) > 0 },
         { label: 'Projects', value: stats.counts.projects, href: '/admin/projects' },
         { label: 'Components', value: stats.counts.components, href: '/admin/components' },
       ]
@@ -40,7 +41,7 @@ export default function DashboardPage() {
         <p className="font-mono text-sm text-muted">Loading…</p>
       ) : (
         <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             {tiles.map((t) => (
               <Link key={t.label} href={t.href} className={`card card-hover p-4 ${t.hot ? 'bg-accent' : ''}`}>
                 <span className="block font-mono text-3xl font-bold">{t.value}</span>

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { Guide } from '../models/Guide.js';
 import { ContentRequest } from '../models/ContentRequest.js';
+import { HelpRequest } from '../models/HelpRequest.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { cleanHtml, cleanText } from '../utils/sanitize.js';
 import { escapeRegex, HttpError, isId, uniqueSlug } from '../utils/helpers.js';
@@ -122,6 +123,7 @@ router.post('/:id/duplicate', async (req, res) => {
 
 router.delete('/:id', async (req, res) => {
   await Guide.findByIdAndDelete(req.params.id);
+  await HelpRequest.deleteMany({ guide: req.params.id });
   await ContentRequest.updateMany({ fulfilledBy: req.params.id }, { $unset: { fulfilledBy: 1 }, status: 'open' });
   res.json({ ok: true });
 });
