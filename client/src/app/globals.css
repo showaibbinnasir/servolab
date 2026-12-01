@@ -174,3 +174,14 @@
   background: var(--color-accent); border: 2px solid #0a0e1c;
 }
 .player-range:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+
+/* Solar system fly-through */
+@keyframes planet-spin { to { transform: translateX(calc(var(--s) * -2)); } }
+.planet-tex { animation: planet-spin linear infinite; will-change: transform; }
+.planet[data-spin='off'] .planet-tex { animation-play-state: paused; }
+@keyframes solar-rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.solar-info { animation: solar-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.solar-info > * { animation: solar-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .planet-tex, .solar-info, .solar-info > * { animation: none; }
+}
