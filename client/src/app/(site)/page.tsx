@@ -4,7 +4,6 @@ import type { GuideCard as GuideCardT, Project, SiteSettings } from '@/lib/types
 import { GuideCard, ProjectCard, EmptyState } from '@/components/site/Cards';
 import { RobotArm } from '@/components/site/RobotArm';
 import { HeroVideo } from '@/components/site/HeroVideo';
-import { SolarSystem } from '@/components/site/SolarSystem';
 import { Icon } from '@/components/Icon';
 
 const STEPS = [
@@ -94,7 +93,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <SolarSystem />
 
       <section className="container-x py-16" aria-labelledby="latest-h">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
