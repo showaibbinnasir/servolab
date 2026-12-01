@@ -71,7 +71,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: SP })
       <div className="container-x py-10">
         <p className="mb-5 font-mono text-xs text-muted">{res?.total || 0} guide{res?.total === 1 ? '' : 's'} found</p>
         {guides.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
             {guides.map((g) => <GuideCard key={g._id} guide={g} />)}
           </div>
         ) : (

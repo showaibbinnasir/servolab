@@ -14,7 +14,7 @@ export default async function ProjectsPage() {
       <PageHeader eyebrow="// projects" title="Pick a robot to build" text="Each project has several builds — one for every combination of parts. Choose a project, then tell us what's on your desk." />
       <div className="container-x py-12">
         {projects.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
             {projects.map((p) => <ProjectCard key={p._id} project={p} />)}
           </div>
         ) : (

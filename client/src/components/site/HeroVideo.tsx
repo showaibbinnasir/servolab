@@ -93,7 +93,7 @@ export function HeroVideo({ src, poster, label }: { src: string; poster?: string
         </span>
       </div>
 
-      <div className="bg-blueprint-dark relative overflow-hidden rounded-lg border border-edge bg-graphite">
+      <div className="relative overflow-hidden rounded-lg border border-edge bg-graphite">
         {failed ? (
           <div className="flex aspect-video items-center justify-center p-6 text-center text-sm text-soft">This video couldn&apos;t load. Try refreshing the page.</div>
         ) : (

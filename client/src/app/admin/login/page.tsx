@@ -52,7 +52,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="bg-blueprint flex min-h-screen items-center justify-center p-6">
+    <main className="flex min-h-screen items-center justify-center p-6">
       <Suspense>
         <LoginForm />
       </Suspense>

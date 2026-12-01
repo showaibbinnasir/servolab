@@ -14,8 +14,8 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="bg-blueprint border-b border-ink/10">
-      <div className="container-x flex flex-col gap-4 py-12">
+    <section className="border-b border-ink/10">
+      <div className="container-x flex flex-col gap-4 py-12" data-reveal="stagger">
         {crumbs && (
           <nav aria-label="Breadcrumb" className="font-mono text-xs text-muted">
             {crumbs.map((c, i) => (

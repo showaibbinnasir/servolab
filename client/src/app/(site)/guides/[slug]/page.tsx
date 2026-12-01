@@ -127,7 +127,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
 
       <header className="border-b-[6px] border-accent bg-night/75 text-[#e9e7e0] backdrop-blur-[2px]">
         <div className="container-x grid gap-10 py-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center">
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5" data-reveal="stagger">
             <nav
               aria-label="Breadcrumb"
               className="font-mono text-xs text-soft"
@@ -195,7 +195,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
               )}
             </div>
           </div>
-          <div className="bg-blueprint-dark overflow-hidden rounded-xl border border-edge bg-graphite">
+          <div className="overflow-hidden rounded-xl border border-edge bg-graphite">
             {guide.coverImage?.url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -230,7 +230,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
           </div>
         </aside>
 
-        <div className="flex max-w-3xl min-w-0 flex-col gap-14">
+        <div className="flex max-w-3xl min-w-0 flex-col gap-14" data-reveal="each">
           <section id="overview" className="scroll-mt-24">
             {guide.intro ? (
               <div
@@ -358,7 +358,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
             </section>
           )}
 
-          <div className="flex flex-col gap-12">
+          <div className="flex flex-col gap-12" data-reveal="each">
             {guide.steps.map((s, i) => (
               <section
                 key={stepId(i)}
@@ -466,7 +466,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
               <p className="mb-5 text-muted">
                 Green tags are parts this guide also uses.
               </p>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2" data-reveal="stagger">
                 {variants.slice(0, 4).map((v) => (
                   <GuideCard key={v._id} guide={v} selected={[...myParts]} />
                 ))}
@@ -479,7 +479,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
               <h2 id="rel-h" className="mb-5 text-2xl font-bold">
                 You might also like
               </h2>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2" data-reveal="stagger">
                 {related.map((v) => (
                   <GuideCard key={v._id} guide={v} />
                 ))}

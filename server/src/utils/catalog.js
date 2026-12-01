@@ -31,6 +31,18 @@ export function cleanLinks(input) {
     .map((l) => ({ ...l, label: l.label || new URL(l.url).hostname }));
 }
 
+/** A single http(s) link, or '' when empty/invalid. */
+export function cleanUrl(value) {
+  const url = String(value || '').trim().slice(0, 1000);
+  if (!url) return '';
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 /** Price in BDT: a non-negative number, or null to clear. */
 export function cleanPrice(value) {
   if (value === null || value === '' || value === undefined) return null;

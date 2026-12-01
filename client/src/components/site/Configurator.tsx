@@ -107,7 +107,7 @@ export function Configurator({ project, initialSelection, initialResult }: { pro
             )}
           </div>
           {result.exact.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2" data-reveal="stagger">
               {result.exact.map((g) => <GuideCard key={g._id} guide={g} selected={selectedIds} haveIds={selectedIds} />)}
             </div>
           ) : noExact ? (
@@ -132,7 +132,7 @@ export function Configurator({ project, initialSelection, initialResult }: { pro
           <div>
             <h2 className="mb-1 text-xl font-bold">Close alternatives</h2>
             <p className="mb-4 text-muted">These builds share some of your parts. Green tags are the ones you have.</p>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-5 sm:grid-cols-2" data-reveal="stagger">
               {result.partial.map((g) => (
                 <div key={g._id} className="flex flex-col gap-2">
                   <span className="font-mono text-xs text-muted">

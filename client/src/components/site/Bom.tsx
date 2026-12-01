@@ -241,9 +241,21 @@ export function Bom({
                           {[r.note, c.priceNote].filter(Boolean).join(" · ")}
                         </span>
                       )}
-                      {!!c.buyLinks?.length && (
-                        <span className="mt-1 flex flex-wrap gap-x-3 text-sm">
-                          {c.buyLinks.map((l) => (
+                      {(!!c.buyLinks?.length || !!c.datasheetUrl) && (
+                        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                          {c.datasheetUrl && (
+                            <a
+                              href={c.datasheetUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded border border-edge px-1.5 py-0.5 font-mono text-[11px] tracking-wide text-ink uppercase hover:border-accent hover:text-accent-dark"
+                            >
+                              <Icon name="book" size={12} />
+                              Datasheet
+                              <span className="sr-only">for {c.name} (opens in a new tab)</span>
+                            </a>
+                          )}
+                          {(c.buyLinks || []).map((l) => (
                             <a
                               key={l.url}
                               href={l.url}

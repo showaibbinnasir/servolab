@@ -20,6 +20,7 @@ export interface Component {
   priceNote?: string;
   priceUpdatedAt?: string;
   buyLinks?: { label: string; url: string }[];
+  datasheetUrl?: string;
   pins?: { name: string; side: 'left' | 'right' }[];
 }
 

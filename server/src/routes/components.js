@@ -4,7 +4,7 @@ import { Guide } from '../models/Guide.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { cleanText } from '../utils/sanitize.js';
 import { escapeRegex, HttpError, uniqueSlug } from '../utils/helpers.js';
-import { cleanLinks, cleanPins, cleanPrice } from '../utils/catalog.js';
+import { cleanLinks, cleanPins, cleanPrice, cleanUrl } from '../utils/catalog.js';
 
 const router = Router();
 
@@ -27,6 +27,10 @@ function pick(body) {
   if (body.priceNote !== undefined) out.priceNote = cleanText(body.priceNote).slice(0, 60);
   if (body.buyLinks !== undefined) out.buyLinks = cleanLinks(body.buyLinks);
   if (body.pins !== undefined) out.pins = cleanPins(body.pins);
+  if (body.datasheetUrl !== undefined) {
+    out.datasheetUrl = cleanUrl(body.datasheetUrl);
+    if (String(body.datasheetUrl).trim() && !out.datasheetUrl) throw new HttpError(400, 'Datasheet link must start with https:// or http://');
+  }
   return out;
 }
 

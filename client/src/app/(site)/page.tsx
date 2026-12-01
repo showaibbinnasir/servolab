@@ -25,9 +25,9 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-blueprint">
+      <section>
         <div className="container-x grid items-center gap-12 py-14 lg:grid-cols-2 lg:py-20">
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6" data-reveal="stagger">
             <span className="eyebrow">{'// module 00 — boot sequence'}</span>
             <h1 className="text-5xl leading-[1.02] font-bold tracking-tight sm:text-6xl">
               Build the robot with the parts <span className="text-accent-dark">you already have.</span>
@@ -52,16 +52,18 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
-          {hero?.heroVideo?.url ? (
-            <HeroVideo src={hero.heroVideo.url} poster={hero.heroVideo.posterUrl} label={hero.heroLabel} />
-          ) : (
-            <RobotArm />
-          )}
+          <div data-reveal style={{ ['--reveal-delay' as string]: '280ms' }}>
+            {hero?.heroVideo?.url ? (
+              <HeroVideo src={hero.heroVideo.url} poster={hero.heroVideo.posterUrl} label={hero.heroLabel} />
+            ) : (
+              <RobotArm />
+            )}
+          </div>
         </div>
       </section>
 
       <section className="container-x py-16" aria-labelledby="projects-h">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4" data-reveal>
           <div>
             <span className="eyebrow">{'// 01 — projects'}</span>
             <h2 id="projects-h" className="mt-2 text-4xl font-bold tracking-tight">What do you want to build?</h2>
@@ -69,7 +71,7 @@ export default async function HomePage() {
           <Link href="/projects" className="border-b-2 border-accent font-semibold">All projects</Link>
         </div>
         {projects.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
             {projects.slice(0, 6).map((p) => <ProjectCard key={p._id} project={p} />)}
           </div>
         ) : (
@@ -78,10 +80,10 @@ export default async function HomePage() {
       </section>
 
       <section className="border-y border-edge bg-night/70 text-[#e9e7e0] backdrop-blur-[2px]" aria-labelledby="how-h">
-        <div className="container-x py-16">
+        <div className="container-x py-16" data-reveal="each">
           <span className="font-mono text-xs tracking-wider text-[#ff8a5c] uppercase">{'// 02 — how it works'}</span>
           <h2 id="how-h" className="mt-2 mb-10 text-4xl font-bold tracking-tight text-white">From a box of parts to a moving machine.</h2>
-          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
             {STEPS.map((s, i) => (
               <li key={s.n} className={`border-t-[3px] pt-5 ${i === 0 ? 'border-accent' : 'border-edge'}`}>
                 <span className={`font-mono text-4xl ${i === 0 ? 'text-accent' : 'text-soft'}`}>{s.n}</span>
@@ -95,7 +97,7 @@ export default async function HomePage() {
 
 
       <section className="container-x py-16" aria-labelledby="latest-h">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4" data-reveal>
           <div>
             <span className="eyebrow">{'// 03 — latest builds'}</span>
             <h2 id="latest-h" className="mt-2 text-4xl font-bold tracking-tight">Fresh from the workbench</h2>
@@ -103,7 +105,7 @@ export default async function HomePage() {
           <Link href="/guides" className="border-b-2 border-accent font-semibold">Browse all guides</Link>
         </div>
         {guides.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
             {guides.map((g) => <GuideCard key={g._id} guide={g} />)}
           </div>
         ) : (
@@ -112,7 +114,7 @@ export default async function HomePage() {
       </section>
 
       <section className="container-x">
-        <div className="card flex flex-wrap items-center justify-between gap-6 bg-accent p-8 sm:p-12">
+        <div className="card flex flex-wrap items-center justify-between gap-6 bg-accent p-8 sm:p-12" data-reveal>
           <div className="max-w-xl">
             <span className="font-mono text-xs tracking-wider uppercase">{'// 04 — your parts, your guide'}</span>
             <h2 className="mt-2 mb-3 text-3xl font-bold tracking-tight sm:text-4xl">Have a different board or driver?</h2>

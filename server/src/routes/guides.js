@@ -105,7 +105,7 @@ router.get('/:slug', optionalAdmin, async (req, res) => {
   if (!(req.admin && req.query.preview)) query.status = 'published';
   const guide = await Guide.findOne(query)
     .populate('project', 'title slug slots')
-    .populate('components.component', 'name slug category image description specs price priceNote priceUpdatedAt buyLinks')
+    .populate('components.component', 'name slug category image description specs price priceNote priceUpdatedAt buyLinks datasheetUrl')
     .lean();
   if (!guide) throw new HttpError(404, 'Guide not found.');
 

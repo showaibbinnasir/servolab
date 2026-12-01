@@ -27,6 +27,8 @@ const componentSchema = new mongoose.Schema(
     priceNote: { type: String, default: '' }, // e.g. "per pair", "approx."
     priceUpdatedAt: Date,
     buyLinks: [{ label: String, url: String, _id: false }],
+    /** Link to the manufacturer's datasheet (PDF or page). */
+    datasheetUrl: { type: String, default: '' },
     /** Pin layout used by the wiring-diagram editor. */
     pins: [{ name: { type: String, required: true }, side: { type: String, enum: ['left', 'right'], default: 'left' }, _id: false }],
   },

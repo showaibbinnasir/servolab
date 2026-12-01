@@ -15,7 +15,7 @@ export function DifficultyBadge({ level }: { level: Difficulty }) {
 /** Blueprint placeholder when there is no cover image yet. */
 function Thumb({ url, alt, label }: { url?: string; alt: string; label: string }) {
   return (
-    <div className="bg-blueprint-dark relative aspect-[16/9] overflow-hidden bg-graphite">
+    <div className="relative aspect-[16/9] overflow-hidden bg-graphite">
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={cld(url, 640)} alt={alt} loading="lazy" className="h-full w-full object-cover" />

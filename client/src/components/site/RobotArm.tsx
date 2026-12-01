@@ -6,12 +6,6 @@ export function RobotArm() {
         <span className="text-[#7ce0a3]">● LIVE</span>
       </div>
       <svg role="img" aria-label="Illustration of a robot arm with labelled joints" viewBox="0 0 520 360" className="block w-full">
-        <defs>
-          <pattern id="arm-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M20 0H0V20" fill="none" stroke="#232731" />
-          </pattern>
-        </defs>
-        <rect width="520" height="360" fill="url(#arm-grid)" rx="8" />
         <path d="M120 310 A140 140 0 0 1 260 170" fill="none" stroke="#FF5B1F" strokeDasharray="4 6" />
         <rect x="170" y="310" width="180" height="26" rx="4" fill="#2C313B" />
         <path d="M200 310 Q260 260 320 310Z" fill="#3A404C" />

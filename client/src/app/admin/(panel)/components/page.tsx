@@ -27,6 +27,7 @@ type Draft = {
   priceNote: string;
   priceUpdatedAt?: string;
   buyLinks: { label: string; url: string }[];
+  datasheetUrl: string;
   pinsLeft: string;
   pinsRight: string;
 };
@@ -39,6 +40,7 @@ const EMPTY: Draft = {
   price: "",
   priceNote: "",
   buyLinks: [],
+  datasheetUrl: "",
   pinsLeft: "",
   pinsRight: "",
 };
@@ -55,6 +57,7 @@ const toDraft = (c: Component): Draft => ({
   priceNote: c.priceNote || "",
   priceUpdatedAt: c.priceUpdatedAt,
   buyLinks: c.buyLinks || [],
+  datasheetUrl: c.datasheetUrl || "",
   pinsLeft: (c.pins || [])
     .filter((p) => p.side === "left")
     .map((p) => p.name)
@@ -133,6 +136,7 @@ export default function ComponentsAdminPage() {
           ...splitPins(pinsRight).map((name) => ({ name, side: "right" })),
         ],
         buyLinks: draft.buyLinks.filter((l) => l.url.trim()),
+        datasheetUrl: draft.datasheetUrl.trim(),
       };
       if (draft._id)
         await api(`/components/${draft._id}`, { method: "PUT", body });
@@ -217,7 +221,7 @@ export default function ComponentsAdminPage() {
                   key={c._id}
                   className="card card-hover group relative flex flex-col overflow-hidden"
                 >
-                  <div className="bg-blueprint-dark relative aspect-[4/3] bg-graphite">
+                  <div className="relative aspect-[4/3] bg-graphite">
                     {c.image?.url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -389,6 +393,35 @@ export default function ComponentsAdminPage() {
                     onChange={(e) => set("description", e.target.value)}
                     className="input"
                   />
+                </div>
+                <div>
+                  <label htmlFor="c-sheet" className="label">
+                    Datasheet link
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="c-sheet"
+                      type="url"
+                      inputMode="url"
+                      value={draft.datasheetUrl}
+                      onChange={(e) => set("datasheetUrl", e.target.value)}
+                      className="input"
+                      placeholder="https://… (PDF or product page)"
+                    />
+                    {/^https?:\/\//.test(draft.datasheetUrl.trim()) && (
+                      <a
+                        href={draft.datasheetUrl.trim()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-outline shrink-0"
+                      >
+                        Open
+                      </a>
+                    )}
+                  </div>
+                  <p className="hint">
+                    Learners see a &ldquo;Datasheet&rdquo; link next to this part in every guide.
+                  </p>
                 </div>
                 <fieldset className="rounded-md border border-line p-3">
                   <legend className="label px-1">Price (Bangladesh)</legend>
